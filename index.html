@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2B100">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Frites">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<title>Commande friterie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  /* Layout: bandeau jaune façon enseigne de friterie, puis une colonne unique (collègues, retrait, ticket, envoi, carte). */
+  :root {
+    --bg: #F2F4F7;
+    --surface: #FFFFFF;
+    --surface-2: #E7EBF1;
+    --ink: #1B2230;
+    --ink-2: #4F5A6E;
+    --line: #CFD6E0;
+    --fry: #F2B100;
+    --on-fry: #1B2230;
+    --sauce: #C0352B;
+    --on-sauce: #FFFFFF;
+    --focus: #1D5FD1;
+    --paper: #FBFBF9;
+    --paper-ink: #1F2430;
+    --paper-line: #B9C0CC;
+    --display: "Anton", Impact, "Arial Narrow", sans-serif;
+    --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12151B;
+      --surface: #1B2029;
+      --surface-2: #262C38;
+      --ink: #ECEFF4;
+      --ink-2: #A3ADBF;
+      --line: #323A49;
+      --sauce: #E86A59;
+      --on-sauce: #1A0B08;
+      --focus: #8DBBFF;
+      --paper: #242B37;
+      --paper-ink: #E8ECF3;
+      --paper-line: #4A5466;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12151B;
+    --surface: #1B2029;
+    --surface-2: #262C38;
+    --ink: #ECEFF4;
+    --ink-2: #A3ADBF;
+    --line: #323A49;
+    --sauce: #E86A59;
+    --on-sauce: #1A0B08;
+    --focus: #8DBBFF;
+    --paper: #242B37;
+    --paper-ink: #E8ECF3;
+    --paper-line: #4A5466;
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 16px/1.5 var(--body);
+    -webkit-text-size-adjust: 100%;
+  }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  .inner {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  .sign {
+    background: var(--fry);
+    color: var(--on-fry);
+    margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+    padding-top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+    padding-bottom: 1.4rem;
+  }
+  .sign h1 {
+    margin: 0 0 .5rem;
+    font: 400 clamp(2.4rem, 11vw, 3.4rem)/1 var(--display);
+    text-transform: uppercase;
+    letter-spacing: .01em;
+    text-wrap: balance;
+  }
+  .sign p { margin: 0; max-width: 34ch; font-weight: 500; }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding-top: 1.5rem;
+    padding-bottom: 3.5rem;
+  }
+  section { display: flex; flex-direction: column; gap: .85rem; min-width: 0; }
+
+  .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  h2 {
+    margin: 0;
+    font: 700 .75rem/1.2 var(--body);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .count { font: 600 .85rem/1.2 var(--body); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+  .banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .25rem .75rem;
+    padding: .6rem .9rem;
+    background: var(--surface-2);
+    border-radius: 10px;
+    font-size: .9rem;
+  }
+  .banner p { margin: 0; flex: 1 1 14rem; }
+
+  #people { display: flex; flex-direction: column; gap: .75rem; }
+  .empty { margin: 0; padding: 1rem; text-align: center; color: var(--ink-2); border: 1.5px dashed var(--line); border-radius: 12px; }
+
+  .person {
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+    padding: .85rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .person-top { display: flex; align-items: center; gap: .5rem; }
+  .person-top .in { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+  .x {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .x:hover { color: var(--sauce); background: var(--surface-2); }
+
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: .7rem; }
+  .field { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+  .lbl { font: 600 .72rem/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+
+  .in {
+    width: 100%;
+    min-height: 44px;
+    padding: .55rem .7rem;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1rem;
+  }
+  textarea.in { resize: vertical; line-height: 1.45; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .chip {
+    min-height: 40px;
+    padding: .35rem .85rem;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 500 .9rem/1.2 var(--body);
+    cursor: pointer;
+    transition: background .12s, color .12s, border-color .12s;
+  }
+  .chip[aria-pressed="true"] { background: var(--sauce); border-color: var(--sauce); color: var(--on-sauce); font-weight: 700; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: .7rem 1.1rem;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    font: 700 1rem/1.2 var(--body);
+    text-decoration: none;
+    cursor: pointer;
+    transition: filter .12s, background .12s;
+  }
+  .btn.primary { background: var(--fry); color: var(--on-fry); }
+  .btn.primary:hover { filter: brightness(.95); }
+  .btn.secondary { background: transparent; color: var(--ink); border-color: var(--ink-2); }
+  .btn.secondary:hover { background: var(--surface-2); }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; filter: none; }
+  .btn-text {
+    min-height: 44px;
+    padding: .4rem .6rem;
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    font: 600 .9rem/1.2 var(--body);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .btn-text:hover { color: var(--ink); }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; background: var(--surface-2); border-radius: 10px; }
+  .seg-opt { position: relative; }
+  .seg-opt input { position: absolute; inset: 0; opacity: 0; margin: 0; pointer-events: none; }
+  .seg-opt label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: .4rem .25rem;
+    border-radius: 8px;
+    color: var(--ink-2);
+    font: 600 .82rem/1.2 var(--body);
+    text-align: center;
+    cursor: pointer;
+  }
+  .seg-opt input:checked + label { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .18); }
+  .seg-opt input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 1px; }
+
+  .ticket {
+    padding: 1.1rem 1.1rem 1.2rem;
+    background: var(--paper);
+    color: var(--paper-ink);
+    border-top: 2px dashed var(--paper-line);
+    border-bottom: 2px dashed var(--paper-line);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .1);
+  }
+  .ticket pre {
+    margin: 0;
+    font: 400 .92rem/1.6 var(--mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+  .ticket-empty { margin: 0; opacity: .75; }
+  .meta { margin: 0; min-height: 1.5em; color: var(--ink-2); font-size: .85rem; font-variant-numeric: tabular-nums; }
+
+  .actions { display: grid; gap: .6rem; }
+  .actions .btn-text { display: inline-flex; align-items: center; justify-self: center; }
+  .btn-text[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+  .status { margin: 0; min-height: 1.5em; font-size: .9rem; font-weight: 600; }
+  .hint { margin: 0; color: var(--ink-2); font-size: .85rem; max-width: 52ch; }
+
+  details { border-top: 1px solid var(--line); }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    list-style: none;
+    cursor: pointer;
+    font: 700 .75rem/1.2 var(--body);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 1.3rem; font-weight: 400; }
+  details[open] summary::after { content: "\2212"; }
+  .menu-edit { display: flex; flex-direction: column; gap: .9rem; padding-bottom: .5rem; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="sign">
+  <div class="inner">
+    <h1>Commande friterie</h1>
+    <p>Un choix par collègue, puis le message prêt à envoyer à la friterie.</p>
+  </div>
+</header>
+
+<main class="inner">
+  <section aria-labelledby="h-people">
+    <div class="sec-head">
+      <h2 id="h-people">Qui mange quoi</h2>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+
+    <div class="banner" id="banner">
+      <p>Exemple chargé. Remplace-le par ton équipe ou vide la liste.</p>
+      <button type="button" class="btn-text" id="clear-banner">Vider la liste</button>
+    </div>
+
+    <div id="people"></div>
+
+    <div class="bar">
+      <button type="button" class="btn secondary" id="add">Ajouter un collègue</button>
+      <button type="button" class="btn-text" id="clear">Vider la liste</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-pickup">
+    <h2 id="h-pickup">Retrait</h2>
+    <div class="row">
+      <div class="field">
+        <label class="lbl" for="order-name">Commande au nom de</label>
+        <input class="in" id="order-name" type="text" autocomplete="off" placeholder="Ton prénom">
+      </div>
+      <div class="field">
+        <label class="lbl" for="pickup">Heure de retrait</label>
+        <input class="in" id="pickup" type="time">
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-msg">
+    <h2 id="h-msg">Message</h2>
+    <fieldset>
+      <legend class="sr">Contenu du message</legend>
+      <div class="seg">
+        <div class="seg-opt"><input type="radio" name="mode" id="mode-both" value="both"><label for="mode-both">Détail et total</label></div>
+        <div class="seg-opt"><input type="radio" name="mode" id="mode-detail" value="detail"><label for="mode-detail">Par personne</label></div>
+        <div class="seg-opt"><input type="radio" name="mode" id="mode-total" value="total"><label for="mode-total">Total seul</label></div>
+      </div>
+    </fieldset>
+    <div class="ticket">
+      <pre id="ticket-text" hidden></pre>
+      <p class="ticket-empty" id="ticket-empty">Choisis au moins une frite ou un snack pour voir le message.</p>
+    </div>
+    <p class="meta" id="sms-meta"></p>
+  </section>
+
+  <section aria-labelledby="h-send">
+    <h2 id="h-send">Envoyer</h2>
+    <div class="field">
+      <label class="lbl" for="phone">Numéro de la friterie</label>
+      <input class="in" id="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="06 12 34 56 78">
+    </div>
+    <div class="actions">
+      <button type="button" class="btn primary" id="copy">Copier le message</button>
+      <button type="button" class="btn secondary" id="copy-num">Copier le numéro</button>
+      <a class="btn-text" id="sms-link" href="sms:">Essayer d'ouvrir Messages</a>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <p class="hint">Copie le message, ouvre Messages, choisis la friterie, colle le texte, puis envoie. L'ouverture automatique de Messages ne marche pas toujours depuis cette page.</p>
+  </section>
+
+  <details>
+    <summary>Modifier la carte</summary>
+    <div class="menu-edit">
+      <div class="field">
+        <label class="lbl" for="menu-frites">Frites (une par ligne)</label>
+        <textarea class="in" id="menu-frites" rows="4" spellcheck="false"></textarea>
+      </div>
+      <div class="field">
+        <label class="lbl" for="menu-snacks">Snacks (un par ligne)</label>
+        <textarea class="in" id="menu-snacks" rows="5" spellcheck="false"></textarea>
+      </div>
+      <div class="field">
+        <label class="lbl" for="menu-sauces">Sauces (une par ligne)</label>
+        <textarea class="in" id="menu-sauces" rows="8" spellcheck="false"></textarea>
+      </div>
+      <div><button type="button" class="btn-text" id="reset-menu">Remettre la carte d'origine</button></div>
+    </div>
+  </details>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORE_KEY = "commande-friterie-v1";
+  var DEFAULT_MENU = {
+    frites: ["Petite frite", "Moyenne frite", "Grande frite"],
+    snacks: ["Fricadelle", "Cervelas", "Boulette", "Mitraillette"],
+    sauces: ["Andalouse", "Samouraï", "Américaine", "Biggy", "Brazil", "Mayonnaise", "Ketchup", "Curry"]
+  };
+  var SAMPLE = [
+    { name: "Marc", frites: "Grande frite", snack: "Fricadelle", sauces: ["Andalouse"], note: "" },
+    { name: "Sophie", frites: "Moyenne frite", snack: "", sauces: ["Samouraï", "Mayonnaise"], note: "sans sel" },
+    { name: "Karim", frites: "Grande frite", snack: "Cervelas", sauces: ["Biggy"], note: "" }
+  ];
+  var GSM_BASIC = "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";
+  var GSM_EXT = "^{}\\[~]|€";
+
+  var state = {
+    people: [],
+    pickup: "12:15",
+    orderName: "",
+    phone: "",
+    mode: "both",
+    menu: cloneMenu(DEFAULT_MENU),
+    sample: true
+  };
+  var nextId = 1;
+  var currentMessage = "";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var listEl = $("people");
+  var countEl = $("count");
+  var bannerEl = $("banner");
+  var ticketText = $("ticket-text");
+  var ticketEmpty = $("ticket-empty");
+  var metaEl = $("sms-meta");
+  var smsLink = $("sms-link");
+  var copyBtn = $("copy");
+  var statusEl = $("status");
+  var copyNumBtn = $("copy-num");
+
+  function cloneMenu(m) {
+    return { frites: m.frites.slice(), snacks: m.snacks.slice(), sauces: m.sauces.slice() };
+  }
+  function cleanList(a) {
+    var out = [];
+    if (!Array.isArray(a)) return out;
+    a.forEach(function (x) {
+      if (typeof x === "string" && x.trim() && out.indexOf(x.trim()) < 0) out.push(x.trim());
+    });
+    return out;
+  }
+  function str(v) { return typeof v === "string" ? v : ""; }
+  function mkPerson(p) {
+    return {
+      id: nextId++,
+      name: str(p.name),
+      frites: str(p.frites),
+      snack: str(p.snack),
+      sauces: cleanList(p.sauces),
+      note: str(p.note)
+    };
+  }
+
+  /* Stockage local : simple confort, la page fonctionne sans. */
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return false;
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== "object") return false;
+      if (d.menu && typeof d.menu === "object") {
+        state.menu = { frites: cleanList(d.menu.frites), snacks: cleanList(d.menu.snacks), sauces: cleanList(d.menu.sauces) };
+      }
+      state.people = (Array.isArray(d.people) ? d.people : []).map(mkPerson);
+      if (/^\d{2}:\d{2}$/.test(str(d.pickup))) state.pickup = d.pickup;
+      if (typeof d.orderName === "string") state.orderName = d.orderName;
+      if (typeof d.phone === "string") state.phone = d.phone;
+      if (["both", "detail", "total"].indexOf(d.mode) >= 0) state.mode = d.mode;
+      state.sample = false;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function save() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        people: state.people.map(function (p) {
+          return { name: p.name, frites: p.frites, snack: p.snack, sauces: p.sauces, note: p.note };
+        }),
+        pickup: state.pickup,
+        orderName: state.orderName,
+        phone: state.phone,
+        mode: state.mode,
+        menu: state.menu
+      }));
+    } catch (e) {}
+  }
+
+  /* Texte du message */
+  function lower(s) { return s.toLowerCase(); }
+  function joinFr(list) {
+    if (list.length <= 1) return list.join("");
+    return list.slice(0, -1).join(", ") + " et " + list[list.length - 1];
+  }
+  function fmtTime(t) {
+    var m = /^(\d{2}):(\d{2})$/.exec(t || "");
+    return m ? parseInt(m[1], 10) + "h" + m[2] : "";
+  }
+  function isActive(p) { return !!(p.frites || p.snack); }
+  function personLine(p) {
+    var name = p.name.trim() || "Sans nom";
+    var parts = [p.frites, p.snack].filter(Boolean).map(lower);
+    var line = name + " : " + parts.join(" + ");
+    if (p.sauces.length) {
+      line += ", sauce" + (p.sauces.length > 1 ? "s " : " ") + joinFr(p.sauces.map(lower));
+    }
+    if (p.note.trim()) line += " (" + p.note.trim() + ")";
+    return line;
+  }
+  function tally(values, order) {
+    var counts = Object.create(null);
+    values.forEach(function (v) { counts[v] = (counts[v] || 0) + 1; });
+    var keys = order.filter(function (k) { return counts[k]; });
+    Object.keys(counts).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
+    return keys.map(function (k) { return { label: k, n: counts[k] }; });
+  }
+  function fmtCount(c) { return c.n + " x " + lower(c.label); }
+
+  function buildMessage(s) {
+    var act = s.people.filter(isActive);
+    if (!act.length) return "";
+    var head = "Bonjour, commande";
+    var when = fmtTime(s.pickup);
+    if (when) head += " pour " + when;
+    var who = s.orderName.trim();
+    if (who) head += " au nom de " + who;
+    var out = [head + " :"];
+
+    if (s.mode !== "total") {
+      act.forEach(function (p) { out.push("- " + personLine(p)); });
+    }
+    if (s.mode !== "detail") {
+      if (s.mode === "both") out.push("");
+      var items = tally(act.map(function (p) { return p.frites; }).filter(Boolean), s.menu.frites)
+        .concat(tally(act.map(function (p) { return p.snack; }).filter(Boolean), s.menu.snacks));
+      if (items.length) out.push("Total : " + items.map(fmtCount).join(", "));
+      var sauces = tally([].concat.apply([], act.map(function (p) { return p.sauces; })), s.menu.sauces);
+      if (sauces.length) out.push("Sauces : " + sauces.map(fmtCount).join(", "));
+      if (s.mode === "total") {
+        act.forEach(function (p) {
+          if (p.note.trim()) {
+            var n = p.name.trim();
+            out.push("Remarque" + (n ? " (" + n + ")" : "") + " : " + p.note.trim());
+          }
+        });
+      }
+    }
+    out.push("Merci !");
+    return out.join("\n");
+  }
+
+  function smsInfo(text) {
+    var chars = Array.from(text);
+    var units = 0;
+    var gsm = true;
+    for (var i = 0; i < chars.length; i++) {
+      if (GSM_BASIC.indexOf(chars[i]) >= 0) units += 1;
+      else if (GSM_EXT.indexOf(chars[i]) >= 0) units += 2;
+      else { gsm = false; break; }
+    }
+    var len = chars.length;
+    var parts = gsm
+      ? (units <= 160 ? 1 : Math.ceil(units / 153))
+      : (len <= 70 ? 1 : Math.ceil(len / 67));
+    return { len: len, parts: parts };
+  }
+
+  /* Interface */
+  function h(tag, props) {
+    var el = document.createElement(tag);
+    var p = props || {};
+    Object.keys(p).forEach(function (k) {
+      var v = p[k];
+      if (k === "class") el.className = v;
+      else if (k === "text") el.textContent = v;
+      else if (k.indexOf("on") === 0) el.addEventListener(k.slice(2), v);
+      else if (v === true) el.setAttribute(k, "");
+      else if (v !== false && v != null) el.setAttribute(k, v);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var kid = arguments[i];
+      if (kid) el.append(kid);
+    }
+    return el;
+  }
+
+  function selectField(id, label, items, current, emptyLabel, onChange) {
+    var values = [""].concat(items);
+    if (current && items.indexOf(current) < 0) values.push(current);
+    var sel = h("select", { id: id, class: "in", onchange: function (e) { onChange(e.target.value); } });
+    values.forEach(function (v) {
+      sel.append(h("option", { value: v, text: v || emptyLabel, selected: v === current }));
+    });
+    return h("div", { class: "field" }, h("label", { class: "lbl", for: id, text: label }), sel);
+  }
+
+  function personCard(p) {
+    var pid = "p" + p.id;
+    var removeBtn = h("button", {
+      type: "button",
+      class: "x",
+      text: "×",
+      "aria-label": "Retirer " + (p.name.trim() || "ce collègue"),
+      onclick: function () {
+        state.people = state.people.filter(function (q) { return q.id !== p.id; });
+        renderPeople();
+        changed();
+        $("add").focus();
+      }
+    });
+    var nameIn = h("input", {
+      id: "name-" + pid,
+      class: "in",
+      type: "text",
+      autocomplete: "off",
+      placeholder: "Prénom du collègue",
+      "aria-label": "Prénom du collègue",
+      oninput: function (e) {
+        p.name = e.target.value;
+        removeBtn.setAttribute("aria-label", "Retirer " + (p.name.trim() || "ce collègue"));
+        changed();
+      }
+    });
+    nameIn.value = p.name;
+
+    var top = h("div", { class: "person-top" }, nameIn, removeBtn);
+    var selects = h("div", { class: "row" },
+      selectField("frites-" + pid, "Frites", state.menu.frites, p.frites, "Aucune", function (v) { p.frites = v; changed(); }),
+      selectField("snack-" + pid, "Snack", state.menu.snacks, p.snack, "Aucun", function (v) { p.snack = v; changed(); })
+    );
+
+    var card = h("div", { class: "person" }, top, selects);
+
+    var sauceList = state.menu.sauces.concat(p.sauces.filter(function (x) { return state.menu.sauces.indexOf(x) < 0; }));
+    if (sauceList.length) {
+      var chips = h("div", { class: "chips", role: "group", "aria-labelledby": "sauces-" + pid });
+      sauceList.forEach(function (sa) {
+        chips.append(h("button", {
+          type: "button",
+          class: "chip",
+          text: sa,
+          "aria-pressed": p.sauces.indexOf(sa) >= 0 ? "true" : "false",
+          onclick: function (e) {
+            var i = p.sauces.indexOf(sa);
+            if (i >= 0) p.sauces.splice(i, 1); else p.sauces.push(sa);
+            e.currentTarget.setAttribute("aria-pressed", i >= 0 ? "false" : "true");
+            changed();
+          }
+        }));
+      });
+      card.append(h("div", { class: "field" }, h("span", { class: "lbl", id: "sauces-" + pid, text: "Sauces" }), chips));
+    }
+
+    var noteIn = h("input", {
+      id: "note-" + pid,
+      class: "in",
+      type: "text",
+      autocomplete: "off",
+      placeholder: "ex. sans sel, bien cuites",
+      oninput: function (e) { p.note = e.target.value; changed(); }
+    });
+    noteIn.value = p.note;
+    card.append(h("div", { class: "field" }, h("label", { class: "lbl", for: "note-" + pid, text: "Remarque" }), noteIn));
+    return card;
+  }
+
+  function renderPeople() {
+    listEl.textContent = "";
+    if (!state.people.length) {
+      listEl.append(h("p", { class: "empty", text: "Personne pour l'instant. Ajoute le premier collègue." }));
+      return;
+    }
+    state.people.forEach(function (p) { listEl.append(personCard(p)); });
+  }
+
+  function setLinkEnabled(on, href) {
+    if (on) {
+      smsLink.setAttribute("href", href);
+      smsLink.removeAttribute("aria-disabled");
+    } else {
+      smsLink.removeAttribute("href");
+      smsLink.setAttribute("aria-disabled", "true");
+    }
+  }
+
+  function updateOutput() {
+    var msg = buildMessage(state);
+    var n = state.people.filter(isActive).length;
+    currentMessage = msg;
+    var num = state.phone.replace(/[^\d+]/g, "");
+    copyNumBtn.disabled = !num;
+    countEl.textContent = n + (n > 1 ? " commandes" : " commande");
+    if (!msg) {
+      ticketText.hidden = true;
+      ticketText.textContent = "";
+      ticketEmpty.hidden = false;
+      metaEl.textContent = "";
+      copyBtn.disabled = true;
+      setLinkEnabled(false);
+      return;
+    }
+    ticketText.textContent = msg;
+    ticketText.hidden = false;
+    ticketEmpty.hidden = true;
+    var info = smsInfo(msg);
+    metaEl.textContent = info.len + " caractères, environ " + info.parts + (info.parts > 1 ? " SMS" : " SMS");
+    copyBtn.disabled = false;
+    setLinkEnabled(true, "sms:" + num + "?body=" + encodeURIComponent(msg));
+  }
+
+  function setStatus(t) { statusEl.textContent = t; }
+
+  function changed() {
+    state.sample = false;
+    bannerEl.hidden = true;
+    setStatus("");
+    save();
+    updateOutput();
+  }
+
+  function selectTicket() {
+    try {
+      var r = document.createRange();
+      r.selectNodeContents(ticketText);
+      var s = window.getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+    } catch (e) {}
+  }
+
+  function copyMessage() {
+    if (!currentMessage) return;
+    var done = function () { setStatus("Message copié. Colle-le dans Messages."); };
+    var fail = function () {
+      selectTicket();
+      setStatus("Copie bloquée ici. Le message est sélectionné, copie-le avec le menu de ton téléphone.");
+    };
+    try {
+      navigator.clipboard.writeText(currentMessage).then(done, fail);
+    } catch (e) {
+      fail();
+    }
+  }
+
+  function copyNumber() {
+    var num = state.phone.replace(/[^\d+]/g, "");
+    if (!num) return;
+    var fail = function () { setStatus("Copie bloquée ici. Sélectionne le numéro dans le champ au-dessus."); };
+    try {
+      navigator.clipboard.writeText(num).then(function () { setStatus("Numéro copié."); }, fail);
+    } catch (e) {
+      fail();
+    }
+  }
+
+  function parseLines(v) {
+    var out = [];
+    v.split("\n").forEach(function (l) {
+      var t = l.trim();
+      if (t && out.indexOf(t) < 0) out.push(t);
+    });
+    return out;
+  }
+  function fillMenuFields() {
+    $("menu-frites").value = state.menu.frites.join("\n");
+    $("menu-snacks").value = state.menu.snacks.join("\n");
+    $("menu-sauces").value = state.menu.sauces.join("\n");
+  }
+  function clearAll() {
+    state.people = [];
+    renderPeople();
+    changed();
+    $("add").focus();
+  }
+
+  /* Démarrage */
+  if (!load()) {
+    state.people = SAMPLE.map(mkPerson);
+  }
+  bannerEl.hidden = !state.sample;
+  $("order-name").value = state.orderName;
+  $("pickup").value = state.pickup;
+  $("phone").value = state.phone;
+  $("mode-" + state.mode).checked = true;
+  fillMenuFields();
+  renderPeople();
+  updateOutput();
+
+  $("order-name").addEventListener("input", function (e) { state.orderName = e.target.value; changed(); });
+  $("pickup").addEventListener("input", function (e) { state.pickup = e.target.value; changed(); });
+  $("phone").addEventListener("input", function (e) { state.phone = e.target.value; changed(); });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="mode"]'), function (r) {
+    r.addEventListener("change", function () {
+      if (r.checked) { state.mode = r.value; changed(); }
+    });
+  });
+  [["menu-frites", "frites"], ["menu-snacks", "snacks"], ["menu-sauces", "sauces"]].forEach(function (pair) {
+    $(pair[0]).addEventListener("input", function (e) {
+      state.menu[pair[1]] = parseLines(e.target.value);
+      renderPeople();
+      changed();
+    });
+  });
+  $("reset-menu").addEventListener("click", function () {
+    state.menu = cloneMenu(DEFAULT_MENU);
+    fillMenuFields();
+    renderPeople();
+    changed();
+  });
+  $("add").addEventListener("click", function () {
+    var p = mkPerson({});
+    state.people.push(p);
+    renderPeople();
+    changed();
+    var el = $("name-p" + p.id);
+    if (el) el.focus();
+  });
+  $("clear").addEventListener("click", clearAll);
+  $("clear-banner").addEventListener("click", clearAll);
+  copyBtn.addEventListener("click", copyMessage);
+  copyNumBtn.addEventListener("click", copyNumber);
+})();
+</script>
+</body>
+</html>
