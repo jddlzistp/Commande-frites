@@ -262,7 +262,7 @@
 
   .actions { display: grid; gap: .6rem; }
   .actions .btn-text { display: inline-flex; align-items: center; justify-self: center; }
-  .btn-text[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+  .btn-text:disabled { opacity: .45; cursor: not-allowed; }
   .status { margin: 0; min-height: 1.5em; font-size: .9rem; font-weight: 600; }
   .hint { margin: 0; color: var(--ink-2); font-size: .85rem; max-width: 52ch; }
 
@@ -353,12 +353,12 @@
       <input class="in" id="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="06 12 34 56 78">
     </div>
     <div class="actions">
-      <button type="button" class="btn primary" id="copy">Copier le message</button>
-      <button type="button" class="btn secondary" id="copy-num">Copier le numéro</button>
-      <a class="btn-text" id="sms-link" href="sms:">Essayer d'ouvrir Messages</a>
+      <a class="btn primary" id="sms-link" href="sms:">Ouvrir dans Messages</a>
+      <button type="button" class="btn secondary" id="copy">Copier le message</button>
+      <button type="button" class="btn-text" id="copy-num">Copier le numéro</button>
     </div>
     <p class="status" id="status" role="status" aria-live="polite"></p>
-    <p class="hint">Copie le message, ouvre Messages, choisis la friterie, colle le texte, puis envoie. L'ouverture automatique de Messages ne marche pas toujours depuis cette page.</p>
+    <p class="hint">Le bouton ouvre Messages avec le texte prêt, et c'est toi qui valides l'envoi. Si rien ne s'ouvre, copie le message et colle-le dans Messages.</p>
   </section>
 
   <details>
