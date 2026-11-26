@@ -183,7 +183,7 @@
   }
   .x:hover { color: var(--danger); background: var(--surface-2); }
 
-  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: .7rem; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: .7rem; align-items: end; }
   .field { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
   .lbl { font: 600 .72rem/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 
@@ -200,6 +200,17 @@
   }
   .in:disabled { opacity: .5; }
   textarea.in { resize: vertical; line-height: 1.45; }
+  /* Safari iPhone dessine le champ heure avec sa propre largeur et sa propre hauteur : on les impose. */
+  input[type="time"].in {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    min-width: 0;
+    height: 44px;
+    text-align: left;
+  }
+  input[type="time"].in::-webkit-date-and-time-value { text-align: left; }
+  input[type="time"].in::-webkit-datetime-edit { padding: 0; }
 
   .btn {
     display: inline-flex;
@@ -343,8 +354,8 @@
         <input class="in" id="pickup" type="time">
       </div>
       <div class="field">
-        <label class="lbl" for="order-name">Ton prénom (signature)</label>
-        <input class="in" id="order-name" type="text" autocomplete="off" placeholder="Ton prénom">
+        <label class="lbl" for="order-name">Ton prénom</label>
+        <input class="in" id="order-name" type="text" autocomplete="off" placeholder="Pour signer">
       </div>
     </div>
   </section>
