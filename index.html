@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-  /* Layout: bandeau jaune façon enseigne de friterie, puis une colonne unique (plats, boissons, retrait, ticket, envoi, carte). */
+  /* Layout: bandeau jaune façon enseigne de friterie, puis une colonne unique (américains, pizzas, boissons, retrait, ticket, envoi, carte). */
   :root {
     --bg: #F2F4F7;
     --surface: #FFFFFF;
@@ -143,8 +143,9 @@
   .line-top, .drink { display: flex; align-items: center; gap: .5rem; }
   .drink { padding: .6rem .85rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
   .grow { flex: 1 1 auto; min-width: 0; }
-  .line-top .in { font-weight: 600; }
-  .line-opts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+  .line-top .in, .drink .in { font-weight: 600; }
+  .info { margin: -.25rem 0 0; color: var(--ink-2); font-size: .85rem; line-height: 1.4; }
+  .dup-row { display: flex; justify-content: flex-end; margin-top: -.3rem; }
 
   .stepper {
     display: flex;
@@ -200,19 +201,6 @@
   .in:disabled { opacity: .5; }
   textarea.in { resize: vertical; line-height: 1.45; }
 
-  .chip {
-    min-height: 40px;
-    padding: .35rem .9rem;
-    border: 1.5px solid var(--line);
-    border-radius: 999px;
-    background: var(--bg);
-    color: var(--ink);
-    font: 500 .9rem/1.2 var(--body);
-    cursor: pointer;
-    transition: background .12s, color .12s, border-color .12s;
-  }
-  .chip[aria-pressed="true"] { background: var(--fry); border-color: var(--fry); color: var(--on-fry); font-weight: 700; }
-
   .btn {
     display: inline-flex;
     align-items: center;
@@ -266,6 +254,7 @@
   .line summary { min-height: 44px; letter-spacing: 0; text-transform: none; font: 600 .85rem/1.2 var(--body); }
   .more-body { display: flex; flex-direction: column; gap: .7rem; padding-bottom: .3rem; }
   .menu-edit { display: flex; flex-direction: column; gap: .9rem; padding-bottom: .5rem; }
+  .menu-edit .hint { margin: 0; }
 
   .ticket {
     padding: 1.1rem 1.1rem 1.2rem;
@@ -298,25 +287,36 @@
 <header class="sign">
   <div class="inner">
     <h1>Commande friterie</h1>
-    <p>Une ligne par plat, puis le message prêt à envoyer à la friterie.</p>
+    <p>Une ligne par article, puis le message prêt à envoyer à la friterie.</p>
   </div>
 </header>
 
 <main class="inner">
   <div class="banner" id="banner">
-    <p>Exemple chargé : la commande du jour. Modifie les lignes ou vide la liste.</p>
+    <p>Exemple chargé. Modifie les lignes ou vide la liste.</p>
     <button type="button" class="btn-text" id="clear-banner">Tout vider</button>
   </div>
 
   <section aria-labelledby="h-lines">
     <div class="sec-head">
-      <h2 id="h-lines">Plats</h2>
-      <span class="count" id="count-plats"></span>
+      <h2 id="h-lines">Américains</h2>
+      <span class="count" id="count-lines"></span>
     </div>
     <div class="stack" id="lines"></div>
     <div class="bar">
-      <button type="button" class="btn secondary" id="add-line">Ajouter un plat</button>
+      <button type="button" class="btn secondary" id="add-line">Ajouter un américain</button>
       <button type="button" class="btn-text" id="clear">Tout vider</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-pizzas">
+    <div class="sec-head">
+      <h2 id="h-pizzas">Pizzas</h2>
+      <span class="count" id="count-pizzas"></span>
+    </div>
+    <div class="stack" id="pizzas"></div>
+    <div class="bar">
+      <button type="button" class="btn secondary" id="add-pizza">Ajouter une pizza</button>
     </div>
   </section>
 
@@ -349,7 +349,7 @@
     <h2 id="h-msg">Message</h2>
     <div class="ticket">
       <pre id="ticket-text" hidden></pre>
-      <p class="ticket-empty" id="ticket-empty">Ajoute au moins un plat ou une boisson pour voir le message.</p>
+      <p class="ticket-empty" id="ticket-empty">Ajoute au moins un américain, une pizza ou une boisson pour voir le message.</p>
     </div>
     <p class="meta" id="sms-meta"></p>
   </section>
@@ -372,17 +372,18 @@
   <details>
     <summary>Modifier la carte</summary>
     <div class="menu-edit">
+      <p class="hint">Une ligne par article. Le détail écrit après les deux-points s'affiche sous le choix, mais n'est pas envoyé dans le message.</p>
       <div class="field">
-        <label class="lbl" for="menu-plats">Plats (un par ligne)</label>
-        <textarea class="in" id="menu-plats" rows="5" spellcheck="false"></textarea>
-      </div>
-      <div class="field">
-        <label class="lbl" for="menu-garnitures">Garnitures (une par ligne)</label>
-        <textarea class="in" id="menu-garnitures" rows="6" spellcheck="false"></textarea>
+        <label class="lbl" for="menu-garnitures">Américains (une garniture par ligne)</label>
+        <textarea class="in" id="menu-garnitures" rows="9" spellcheck="false"></textarea>
       </div>
       <div class="field">
         <label class="lbl" for="menu-sauces">Sauces (une par ligne)</label>
-        <textarea class="in" id="menu-sauces" rows="8" spellcheck="false"></textarea>
+        <textarea class="in" id="menu-sauces" rows="7" spellcheck="false"></textarea>
+      </div>
+      <div class="field">
+        <label class="lbl" for="menu-pizzas">Pizzas (nom : ingrédients)</label>
+        <textarea class="in" id="menu-pizzas" rows="14" spellcheck="false"></textarea>
       </div>
       <div class="field">
         <label class="lbl" for="menu-boissons">Boissons (une par ligne)</label>
@@ -397,31 +398,60 @@
 (function () {
   "use strict";
 
-  var KEY = "commande-friterie-v2";
-  var OLD_KEY = "commande-friterie-v1";
-  var MENU_KEYS = ["plats", "garnitures", "sauces", "boissons"];
+  var KEY = "commande-friterie-v3";
+  var OLD_KEYS = ["commande-friterie-v2", "commande-friterie-v1"];
+  var MENU_KEYS = ["garnitures", "sauces", "pizzas", "boissons"];
   var DEFAULT_MENU = {
-    plats: ["Américain", "Hamburger", "Hamburger maroilles", "Mitraillette", "Cornet de frites"],
-    garnitures: ["Burger", "Mexicanos", "Merguez", "Fricadelle", "Cervelas", "Boulette"],
-    sauces: ["Samouraï", "Poivre", "Mayo", "Burger", "Andalouse", "Américaine", "Biggy", "Brazil", "Ketchup", "Curry"],
-    boissons: ["Coca", "Coca zéro", "Nestea", "Fanta", "Orangina", "Eau"]
+    garnitures: [
+      "Merguez",
+      "Saucisse",
+      "Fricadelle",
+      "Jambon beurre",
+      "Fromage beurre",
+      "Jambon fromage beurre",
+      "Thon : salade, tomate, œuf",
+      "Surimi : salade, tomate, œuf",
+      "Mexicanos",
+      "Kebab : pitta, salade, tomate",
+      "Steak haché",
+      "Burger : steak burger, salade, tomate, cheddar",
+      "Hamburger : steak façon bouchère, bacon, salade, tomate, burger, oignons, cheddar"
+    ],
+    sauces: ["Samouraï", "Poivre", "Mayonnaise", "Burger", "Ketchup", "Pitta", "Béarnaise"],
+    pizzas: [
+      "Marguerita : Tomate, fromage, origan",
+      "Reine : Tomate, fromage, jambon, champignons, origan",
+      "Ch'ti : Crème fraîche, jambon, oignons, maroilles, origan",
+      "4 fromages : Crème fraîche, fromage, chèvre, cheddar galloway, maroilles, reblochon, origan",
+      "Chèvre : Crème fraîche, fromage, rondelles de tomate, chèvre, origan",
+      "Alpage : Crème fraîche, fromage, oignons, lardons, reblochon, origan",
+      "Campagnarde : Tomate, fromage, lardons, oignons, œuf, origan",
+      "Mexicaine : Tomate, fromage, poivrons, chorizo, merguez, origan",
+      "Quatre saisons : Tomate, fromage, champignons, jambon, oignons, artichauts, chorizo, poivrons, câpres, origan",
+      "Forestière : Tomate, crème fraîche, fromage, lardons, asperges, champignons, origan",
+      "Entrée à Milan : Tomate, fromages, champignons, jambon, chorizo, merguez, lardons, œuf, oignons, origan",
+      "Fruits de mer : Tomate, fromage, crevettes, saumon, oignons, poivrons, beurre d'ail",
+      "Welsh : Crème fraîche, moutarde, sauce worcester, fromage, jambon, cheddar galloway",
+      "Végétarienne : Tomate, fromage, champignons, asperges, artichauts, poivrons, oignons, ail, rondelles de tomate, origan"
+    ],
+    boissons: ["Coca", "Coca zéro", "Fuze tea", "Fanta", "Orangina", "Eau"]
   };
   var SAMPLE_LINES = [
-    { qty: 1, plat: "Américain", garniture: "Burger", sauce: "Samouraï" },
-    { qty: 1, plat: "Américain", garniture: "Mexicanos", sauce: "Samouraï", alt1: "Merguez", alt2: "Fricadelle" },
-    { qty: 1, plat: "Américain", garniture: "Mexicanos", sauce: "Poivre", alt1: "Fricadelle" },
-    { qty: 1, plat: "Hamburger maroilles", frites: true, sauce: "Mayo" },
-    { qty: 1, plat: "Américain", garniture: "Fricadelle", sauce: "Burger" }
+    { qty: 1, garniture: "Burger", sauce: "Samouraï" },
+    { qty: 1, garniture: "Mexicanos", sauce: "Samouraï", alt1: "Merguez", alt2: "Fricadelle" },
+    { qty: 1, garniture: "Mexicanos", sauce: "Poivre", alt1: "Fricadelle" },
+    { qty: 1, garniture: "Fricadelle", sauce: "Burger" }
   ];
   var SAMPLE_DRINKS = [
     { qty: 4, drink: "Coca" },
-    { qty: 1, drink: "Nestea" }
+    { qty: 1, drink: "Fuze tea" }
   ];
   var GSM_BASIC = "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";
   var GSM_EXT = "^{}\\[~]|€";
 
   var state = {
     lines: [],
+    pizzas: [],
     drinks: [],
     pickup: "12:15",
     orderName: "",
@@ -434,8 +464,10 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var linesEl = $("lines");
+  var pizzasEl = $("pizzas");
   var drinksEl = $("drinks");
-  var countPlatsEl = $("count-plats");
+  var countLinesEl = $("count-lines");
+  var countPizzasEl = $("count-pizzas");
   var countDrinksEl = $("count-drinks");
   var bannerEl = $("banner");
   var ticketText = $("ticket-text");
@@ -469,14 +501,16 @@
     return {
       id: nextId++,
       qty: clampQty(p.qty),
-      plat: str(p.plat),
       garniture: str(p.garniture),
       sauce: str(p.sauce),
-      frites: p.frites === true,
       alt1: str(p.alt1),
       alt2: str(p.alt2),
       note: str(p.note)
     };
+  }
+  function mkPizza(p) {
+    p = p || {};
+    return { id: nextId++, qty: clampQty(p.qty), pizza: str(p.pizza), note: str(p.note) };
   }
   function mkDrink(p) {
     p = p || {};
@@ -484,17 +518,38 @@
   }
   function validTime(t) { return /^\d{2}:\d{2}$/.test(str(t)); }
 
+  /* La carte : chaque ligne vaut "Nom" ou "Nom : détail". Le détail est affiché, jamais envoyé. */
+  function parseItem(raw) {
+    var i = raw.indexOf(":");
+    if (i < 0) return { name: raw.trim(), info: "" };
+    return { name: raw.slice(0, i).trim(), info: raw.slice(i + 1).trim() };
+  }
+  function names(key) {
+    return state.menu[key].map(function (r) { return parseItem(r).name; }).filter(Boolean);
+  }
+  function infoFor(key, name) {
+    var found = state.menu[key].map(parseItem).filter(function (x) { return x.name === name; })[0];
+    return found ? found.info : "";
+  }
+  function showInfo(el, key, name) {
+    var t = name ? infoFor(key, name) : "";
+    el.textContent = t ? t.charAt(0).toUpperCase() + t.slice(1) : "";
+    el.hidden = !t;
+  }
+
   /* Stockage local : simple confort, la page fonctionne sans. */
   function loadOldSettings() {
-    try {
-      var raw = localStorage.getItem(OLD_KEY);
-      if (!raw) return;
-      var d = JSON.parse(raw);
-      if (!d || typeof d !== "object") return;
-      if (typeof d.orderName === "string") state.orderName = d.orderName;
-      if (typeof d.phone === "string") state.phone = d.phone;
-      if (validTime(d.pickup)) state.pickup = d.pickup;
-    } catch (e) {}
+    OLD_KEYS.forEach(function (key) {
+      try {
+        var raw = localStorage.getItem(key);
+        if (!raw) return;
+        var d = JSON.parse(raw);
+        if (!d || typeof d !== "object") return;
+        if (typeof d.orderName === "string" && d.orderName) state.orderName = d.orderName;
+        if (typeof d.phone === "string" && d.phone) state.phone = d.phone;
+        if (validTime(d.pickup)) state.pickup = d.pickup;
+      } catch (e) {}
+    });
   }
   function load() {
     try {
@@ -508,6 +563,7 @@
         });
       }
       state.lines = (Array.isArray(d.lines) ? d.lines : []).map(mkLine);
+      state.pizzas = (Array.isArray(d.pizzas) ? d.pizzas : []).map(mkPizza);
       state.drinks = (Array.isArray(d.drinks) ? d.drinks : []).map(mkDrink);
       if (validTime(d.pickup)) state.pickup = d.pickup;
       if (typeof d.orderName === "string") state.orderName = d.orderName;
@@ -522,8 +578,9 @@
     try {
       localStorage.setItem(KEY, JSON.stringify({
         lines: state.lines.map(function (l) {
-          return { qty: l.qty, plat: l.plat, garniture: l.garniture, sauce: l.sauce, frites: l.frites, alt1: l.alt1, alt2: l.alt2, note: l.note };
+          return { qty: l.qty, garniture: l.garniture, sauce: l.sauce, alt1: l.alt1, alt2: l.alt2, note: l.note };
         }),
+        pizzas: state.pizzas.map(function (p) { return { qty: p.qty, pizza: p.pizza, note: p.note }; }),
         drinks: state.drinks.map(function (d) { return { qty: d.qty, drink: d.drink }; }),
         pickup: state.pickup,
         orderName: state.orderName,
@@ -540,23 +597,26 @@
     return m ? parseInt(m[1], 10) + "h" + m[2] : "";
   }
   function lineText(l) {
-    var parts = [String(l.qty), lower(l.plat)];
-    if (l.garniture) parts.push(lower(l.garniture));
-    if (l.frites) parts.push("frites");
-    if (l.sauce) parts.push("sauce " + lower(l.sauce));
-    var out = parts.join(" ");
+    var out = l.qty + " " + (l.qty > 1 ? "américains " : "américain ") + lower(l.garniture);
+    if (l.sauce) out += " sauce " + lower(l.sauce);
     if (l.note.trim()) out += " (" + l.note.trim() + ")";
-    var a1 = l.garniture && l.alt1 && l.alt1 !== l.garniture ? l.alt1 : "";
+    var a1 = l.alt1 && l.alt1 !== l.garniture ? l.alt1 : "";
     var a2 = a1 && l.alt2 && l.alt2 !== a1 && l.alt2 !== l.garniture ? l.alt2 : "";
     if (a1) {
       out += " (si pas de " + lower(l.garniture) + " : " + lower(a1) + (a2 ? ", sinon " + lower(a2) : "") + ")";
     }
     return out;
   }
+  function pizzaText(p) {
+    var out = p.qty + " " + (p.qty > 1 ? "pizzas " : "pizza ") + lower(p.pizza);
+    if (p.note.trim()) out += " (" + p.note.trim() + ")";
+    return out;
+  }
   function buildMessage(s) {
-    var lines = s.lines.filter(function (l) { return l.plat; });
+    var lines = s.lines.filter(function (l) { return l.garniture; });
+    var pizzas = s.pizzas.filter(function (p) { return p.pizza; });
     var drinks = s.drinks.filter(function (d) { return d.drink; });
-    if (!lines.length && !drinks.length) return "";
+    if (!lines.length && !pizzas.length && !drinks.length) return "";
     var head = "Bonjour, commande";
     var when = fmtTime(s.pickup);
     if (when) head += " pour " + when;
@@ -564,6 +624,7 @@
     if (who) head += " au nom de " + who;
     var out = [head + " :"];
     lines.forEach(function (l) { out.push(lineText(l)); });
+    pizzas.forEach(function (p) { out.push(pizzaText(p)); });
     drinks.forEach(function (d) { out.push(d.qty + " " + lower(d.drink)); });
     out.push("Merci !");
     return out.join("\n");
@@ -571,6 +632,7 @@
   function sumQty(list, key) {
     return list.reduce(function (n, x) { return x[key] ? n + x.qty : n; }, 0);
   }
+  function plural(n, one, many) { return n + " " + (n > 1 ? many : one); }
 
   function smsInfo(text) {
     var chars = Array.from(text);
@@ -614,10 +676,11 @@
       sel.append(h("option", { value: v, text: v || emptyLabel, selected: v === current }));
     });
   }
-  function selectEl(id, items, current, emptyLabel, onChange, extraClass) {
+  function selectEl(id, items, current, emptyLabel, onChange, extraClass, ariaLabel) {
     var sel = h("select", {
       id: id,
       class: "in" + (extraClass ? " " + extraClass : ""),
+      "aria-label": ariaLabel || null,
       onchange: function (e) { onChange(e.target.value); }
     });
     fillOptions(sel, items, current, emptyLabel);
@@ -625,6 +688,9 @@
   }
   function field(label, id, control) {
     return h("div", { class: "field" }, h("label", { class: "lbl", for: id, text: label }), control);
+  }
+  function removeButton(id, label, onRemove) {
+    return h("button", { type: "button", class: "x", id: id, text: "×", "aria-label": label, onclick: onRemove });
   }
 
   function stepper(base, item) {
@@ -644,36 +710,25 @@
 
   function lineCard(l) {
     var lid = "l" + l.id;
-    var removeBtn = h("button", {
-      type: "button",
-      class: "x",
-      id: "remove-" + lid,
-      text: "×",
-      "aria-label": "Retirer ce plat",
-      onclick: function () {
-        state.lines = state.lines.filter(function (q) { return q.id !== l.id; });
-        renderLines();
-        changed();
-        $("add-line").focus();
-      }
-    });
-    var platSel = selectEl("plat-" + lid, state.menu.plats, l.plat, "Choisir un plat", function (v) { l.plat = v; changed(); }, "grow");
+    var info = h("p", { class: "info" });
+    showInfo(info, "garnitures", l.garniture);
 
     var alt1Sel, alt2Sel;
-    var garnSel = selectEl("garn-" + lid, state.menu.garnitures, l.garniture, "Aucune", function (v) {
+    var garnSel = selectEl("garn-" + lid, names("garnitures"), l.garniture, "Choisir l'américain", function (v) {
       l.garniture = v;
+      showInfo(info, "garnitures", v);
       alt1Sel.disabled = !v;
       alt2Sel.disabled = !(v && l.alt1);
       changed();
-    });
-    var sauceSel = selectEl("sauce-" + lid, state.menu.sauces, l.sauce, "Sans sauce", function (v) { l.sauce = v; changed(); });
-    alt1Sel = selectEl("alt1-" + lid, state.menu.garnitures, l.alt1, "Aucun", function (v) {
+    }, "grow", "Garniture de l'américain");
+    var sauceSel = selectEl("sauce-" + lid, names("sauces"), l.sauce, "Sans sauce", function (v) { l.sauce = v; changed(); });
+    alt1Sel = selectEl("alt1-" + lid, names("garnitures"), l.alt1, "Aucun", function (v) {
       l.alt1 = v;
       if (!v) { l.alt2 = ""; alt2Sel.value = ""; }
       alt2Sel.disabled = !(l.garniture && v);
       changed();
     });
-    alt2Sel = selectEl("alt2-" + lid, state.menu.garnitures, l.alt2, "Aucun", function (v) { l.alt2 = v; changed(); });
+    alt2Sel = selectEl("alt2-" + lid, names("garnitures"), l.alt2, "Aucun", function (v) { l.alt2 = v; changed(); });
     alt1Sel.disabled = !l.garniture;
     alt2Sel.disabled = !(l.garniture && l.alt1);
 
@@ -687,17 +742,11 @@
     });
     noteIn.value = l.note;
 
-    var fries = h("button", {
-      type: "button",
-      class: "chip",
-      id: "fries-" + lid,
-      text: "Avec frites",
-      "aria-pressed": l.frites ? "true" : "false",
-      onclick: function (e) {
-        l.frites = !l.frites;
-        e.currentTarget.setAttribute("aria-pressed", l.frites ? "true" : "false");
-        changed();
-      }
+    var removeBtn = removeButton("remove-" + lid, "Retirer cet américain", function () {
+      state.lines = state.lines.filter(function (q) { return q.id !== l.id; });
+      renderLines();
+      changed();
+      $("add-line").focus();
     });
     var dup = h("button", {
       type: "button",
@@ -709,18 +758,15 @@
         state.lines.splice(state.lines.indexOf(l) + 1, 0, copy);
         renderLines();
         changed();
-        var el = $("plat-l" + copy.id);
+        var el = $("garn-l" + copy.id);
         if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" });
       }
     });
 
     return h("div", { class: "line" },
-      h("div", { class: "line-top" }, stepper(lid, l), platSel, removeBtn),
-      h("div", { class: "row" },
-        field("Garniture", "garn-" + lid, garnSel),
-        field("Sauce", "sauce-" + lid, sauceSel)
-      ),
-      h("div", { class: "line-opts" }, fries, dup),
+      h("div", { class: "line-top" }, stepper(lid, l), garnSel, removeBtn),
+      info,
+      field("Sauce", "sauce-" + lid, sauceSel),
       h("details", { open: !!(l.alt1 || l.note.trim()) },
         h("summary", { text: "Remplacement et précision" }),
         h("div", { class: "more-body" },
@@ -730,46 +776,70 @@
           ),
           field("Précision", "note-" + lid, noteIn)
         )
-      )
+      ),
+      h("div", { class: "dup-row" }, dup)
+    );
+  }
+
+  function pizzaCard(p) {
+    var pid = "p" + p.id;
+    var info = h("p", { class: "info" });
+    showInfo(info, "pizzas", p.pizza);
+    var sel = selectEl("pizza-" + pid, names("pizzas"), p.pizza, "Choisir la pizza", function (v) {
+      p.pizza = v;
+      showInfo(info, "pizzas", v);
+      changed();
+    }, "grow", "Pizza");
+    var noteIn = h("input", {
+      id: "note-" + pid,
+      class: "in",
+      type: "text",
+      autocomplete: "off",
+      placeholder: "Précision, ex. supplément champignons",
+      "aria-label": "Précision pour cette pizza",
+      oninput: function (e) { p.note = e.target.value; changed(); }
+    });
+    noteIn.value = p.note;
+    var removeBtn = removeButton("remove-" + pid, "Retirer cette pizza", function () {
+      state.pizzas = state.pizzas.filter(function (q) { return q.id !== p.id; });
+      renderPizzas();
+      changed();
+      $("add-pizza").focus();
+    });
+    return h("div", { class: "line" },
+      h("div", { class: "line-top" }, stepper(pid, p), sel, removeBtn),
+      info,
+      noteIn
     );
   }
 
   function drinkRow(d) {
     var did = "d" + d.id;
-    var sel = selectEl("drink-" + did, state.menu.boissons, d.drink, "Choisir une boisson", function (v) { d.drink = v; changed(); }, "grow");
-    var removeBtn = h("button", {
-      type: "button",
-      class: "x",
-      id: "remove-" + did,
-      text: "×",
-      "aria-label": "Retirer cette boisson",
-      onclick: function () {
-        state.drinks = state.drinks.filter(function (q) { return q.id !== d.id; });
-        renderDrinks();
-        changed();
-        $("add-drink").focus();
-      }
+    var sel = selectEl("drink-" + did, names("boissons"), d.drink, "Choisir la boisson", function (v) {
+      d.drink = v;
+      changed();
+    }, "grow", "Boisson");
+    var removeBtn = removeButton("remove-" + did, "Retirer cette boisson", function () {
+      state.drinks = state.drinks.filter(function (q) { return q.id !== d.id; });
+      renderDrinks();
+      changed();
+      $("add-drink").focus();
     });
     return h("div", { class: "drink" }, stepper(did, d), sel, removeBtn);
   }
 
-  function renderLines() {
-    linesEl.textContent = "";
-    if (!state.lines.length) {
-      linesEl.append(h("p", { class: "empty", text: "Aucun plat pour l'instant. Ajoute le premier." }));
+  function renderList(container, items, build, emptyText) {
+    container.textContent = "";
+    if (!items.length) {
+      container.append(h("p", { class: "empty", text: emptyText }));
       return;
     }
-    state.lines.forEach(function (l) { linesEl.append(lineCard(l)); });
+    items.forEach(function (it) { container.append(build(it)); });
   }
-  function renderDrinks() {
-    drinksEl.textContent = "";
-    if (!state.drinks.length) {
-      drinksEl.append(h("p", { class: "empty", text: "Aucune boisson." }));
-      return;
-    }
-    state.drinks.forEach(function (d) { drinksEl.append(drinkRow(d)); });
-  }
-  function renderAll() { renderLines(); renderDrinks(); }
+  function renderLines() { renderList(linesEl, state.lines, lineCard, "Aucun américain pour l'instant. Ajoute le premier."); }
+  function renderPizzas() { renderList(pizzasEl, state.pizzas, pizzaCard, "Aucune pizza."); }
+  function renderDrinks() { renderList(drinksEl, state.drinks, drinkRow, "Aucune boisson."); }
+  function renderAll() { renderLines(); renderPizzas(); renderDrinks(); }
 
   function setLinkEnabled(on, href) {
     if (on) {
@@ -783,10 +853,9 @@
 
   function updateOutput() {
     var msg = buildMessage(state);
-    var plats = sumQty(state.lines, "plat");
-    var boissons = sumQty(state.drinks, "drink");
-    countPlatsEl.textContent = plats + (plats > 1 ? " plats" : " plat");
-    countDrinksEl.textContent = boissons + (boissons > 1 ? " boissons" : " boisson");
+    countLinesEl.textContent = plural(sumQty(state.lines, "garniture"), "américain", "américains");
+    countPizzasEl.textContent = plural(sumQty(state.pizzas, "pizza"), "pizza", "pizzas");
+    countDrinksEl.textContent = plural(sumQty(state.drinks, "drink"), "boisson", "boissons");
     currentMessage = msg;
     var num = state.phone.replace(/[^\d+]/g, "");
     copyNumBtn.disabled = !num;
@@ -864,10 +933,15 @@
   }
   function clearAll() {
     state.lines = [];
+    state.pizzas = [];
     state.drinks = [];
     renderAll();
     changed();
     $("add-line").focus();
+  }
+  function scrollToLast(container) {
+    var last = container.lastElementChild;
+    if (last && last.scrollIntoView) last.scrollIntoView({ block: "center" });
   }
 
   /* Démarrage */
@@ -900,18 +974,22 @@
     changed();
   });
   $("add-line").addEventListener("click", function () {
-    state.lines.push(mkLine({ plat: state.menu.plats[0] || "" }));
+    state.lines.push(mkLine({}));
     renderLines();
     changed();
-    var last = linesEl.lastElementChild;
-    if (last && last.scrollIntoView) last.scrollIntoView({ block: "center" });
+    scrollToLast(linesEl);
+  });
+  $("add-pizza").addEventListener("click", function () {
+    state.pizzas.push(mkPizza({}));
+    renderPizzas();
+    changed();
+    scrollToLast(pizzasEl);
   });
   $("add-drink").addEventListener("click", function () {
-    state.drinks.push(mkDrink({ drink: state.menu.boissons[0] || "" }));
+    state.drinks.push(mkDrink({}));
     renderDrinks();
     changed();
-    var last = drinksEl.lastElementChild;
-    if (last && last.scrollIntoView) last.scrollIntoView({ block: "center" });
+    scrollToLast(drinksEl);
   });
   $("clear").addEventListener("click", clearAll);
   $("clear-banner").addEventListener("click", clearAll);
