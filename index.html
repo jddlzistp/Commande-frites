@@ -332,15 +332,19 @@
   </section>
 
   <section aria-labelledby="h-pickup">
-    <h2 id="h-pickup">Retrait</h2>
+    <h2 id="h-pickup">Société et retrait</h2>
+    <div class="field">
+      <label class="lbl" for="company">Nom de la société</label>
+      <input class="in" id="company" type="text" autocomplete="off" placeholder="Nom de ta société">
+    </div>
     <div class="row">
-      <div class="field">
-        <label class="lbl" for="order-name">Commande au nom de</label>
-        <input class="in" id="order-name" type="text" autocomplete="off" placeholder="Ton prénom">
-      </div>
       <div class="field">
         <label class="lbl" for="pickup">Heure de retrait</label>
         <input class="in" id="pickup" type="time">
+      </div>
+      <div class="field">
+        <label class="lbl" for="order-name">Ton prénom (signature)</label>
+        <input class="in" id="order-name" type="text" autocomplete="off" placeholder="Ton prénom">
       </div>
     </div>
   </section>
@@ -454,7 +458,8 @@
     pizzas: [],
     drinks: [],
     pickup: "12:15",
-    orderName: "",
+    company: "",
+    orderName: "", /* prénom de la signature (clé gardée pour retrouver les anciennes données) */
     phone: "",
     menu: cloneMenu(DEFAULT_MENU),
     sample: true
@@ -566,6 +571,7 @@
       state.pizzas = (Array.isArray(d.pizzas) ? d.pizzas : []).map(mkPizza);
       state.drinks = (Array.isArray(d.drinks) ? d.drinks : []).map(mkDrink);
       if (validTime(d.pickup)) state.pickup = d.pickup;
+      if (typeof d.company === "string") state.company = d.company;
       if (typeof d.orderName === "string") state.orderName = d.orderName;
       if (typeof d.phone === "string") state.phone = d.phone;
       state.sample = false;
@@ -583,6 +589,7 @@
         pizzas: state.pizzas.map(function (p) { return { qty: p.qty, pizza: p.pizza, note: p.note }; }),
         drinks: state.drinks.map(function (d) { return { qty: d.qty, drink: d.drink }; }),
         pickup: state.pickup,
+        company: state.company,
         orderName: state.orderName,
         phone: state.phone,
         menu: state.menu
@@ -617,16 +624,18 @@
     var pizzas = s.pizzas.filter(function (p) { return p.pizza; });
     var drinks = s.drinks.filter(function (d) { return d.drink; });
     if (!lines.length && !pizzas.length && !drinks.length) return "";
-    var head = "Bonjour, commande";
+    var intro = "Voici notre commande";
+    var company = s.company.trim();
+    if (company) intro += " pour " + company;
     var when = fmtTime(s.pickup);
-    if (when) head += " pour " + when;
-    var who = s.orderName.trim();
-    if (who) head += " au nom de " + who;
-    var out = [head + " :"];
+    if (when) intro += " pour " + when;
+    var out = ["Bonjour", intro, ""];
     lines.forEach(function (l) { out.push(lineText(l)); });
     pizzas.forEach(function (p) { out.push(pizzaText(p)); });
     drinks.forEach(function (d) { out.push(d.qty + " " + lower(d.drink)); });
-    out.push("Merci !");
+    out.push("", "Merci de me confirmer la commande.");
+    var who = s.orderName.trim();
+    if (who) out.push(who);
     return out.join("\n");
   }
   function sumQty(list, key) {
@@ -950,6 +959,7 @@
     state.drinks = SAMPLE_DRINKS.map(mkDrink);
   }
   bannerEl.hidden = !state.sample;
+  $("company").value = state.company;
   $("order-name").value = state.orderName;
   $("pickup").value = state.pickup;
   $("phone").value = state.phone;
@@ -957,6 +967,7 @@
   renderAll();
   updateOutput();
 
+  $("company").addEventListener("input", function (e) { state.company = e.target.value; changed(); });
   $("order-name").addEventListener("input", function (e) { state.orderName = e.target.value; changed(); });
   $("pickup").addEventListener("input", function (e) { state.pickup = e.target.value; changed(); });
   $("phone").addEventListener("input", function (e) { state.phone = e.target.value; changed(); });
