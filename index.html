@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-  /* Layout: bandeau jaune façon enseigne de friterie, puis une colonne unique (collègues, retrait, ticket, envoi, carte). */
+  /* Layout: bandeau jaune façon enseigne de friterie, puis une colonne unique (plats, boissons, retrait, ticket, envoi, carte). */
   :root {
     --bg: #F2F4F7;
     --surface: #FFFFFF;
@@ -22,8 +22,7 @@
     --line: #CFD6E0;
     --fry: #F2B100;
     --on-fry: #1B2230;
-    --sauce: #C0352B;
-    --on-sauce: #FFFFFF;
+    --danger: #C0352B;
     --focus: #1D5FD1;
     --paper: #FBFBF9;
     --paper-ink: #1F2430;
@@ -40,8 +39,7 @@
       --ink: #ECEFF4;
       --ink-2: #A3ADBF;
       --line: #323A49;
-      --sauce: #E86A59;
-      --on-sauce: #1A0B08;
+      --danger: #E86A59;
       --focus: #8DBBFF;
       --paper: #242B37;
       --paper-ink: #E8ECF3;
@@ -56,8 +54,7 @@
     --ink: #ECEFF4;
     --ink-2: #A3ADBF;
     --line: #323A49;
-    --sauce: #E86A59;
-    --on-sauce: #1A0B08;
+    --danger: #E86A59;
     --focus: #8DBBFF;
     --paper: #242B37;
     --paper-ink: #E8ECF3;
@@ -131,20 +128,46 @@
   }
   .banner p { margin: 0; flex: 1 1 14rem; }
 
-  #people { display: flex; flex-direction: column; gap: .75rem; }
+  .stack { display: flex; flex-direction: column; gap: .75rem; }
   .empty { margin: 0; padding: 1rem; text-align: center; color: var(--ink-2); border: 1.5px dashed var(--line); border-radius: 12px; }
 
-  .person {
+  .line {
     display: flex;
     flex-direction: column;
-    gap: .8rem;
+    gap: .75rem;
     padding: .85rem;
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 12px;
   }
-  .person-top { display: flex; align-items: center; gap: .5rem; }
-  .person-top .in { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+  .line-top, .drink { display: flex; align-items: center; gap: .5rem; }
+  .drink { padding: .6rem .85rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  .grow { flex: 1 1 auto; min-width: 0; }
+  .line-top .in { font-weight: 600; }
+  .line-opts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+
+  .stepper {
+    display: flex;
+    flex: none;
+    align-items: center;
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+  }
+  .step {
+    width: 40px;
+    height: 41px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .step:disabled { opacity: .35; cursor: not-allowed; }
+  .qty { min-width: 1.7rem; text-align: center; font: 700 1rem/1 var(--body); font-variant-numeric: tabular-nums; }
+
   .x {
     flex: none;
     width: 44px;
@@ -157,7 +180,7 @@
     line-height: 1;
     cursor: pointer;
   }
-  .x:hover { color: var(--sauce); background: var(--surface-2); }
+  .x:hover { color: var(--danger); background: var(--surface-2); }
 
   .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: .7rem; }
   .field { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
@@ -174,12 +197,12 @@
     font: inherit;
     font-size: 1rem;
   }
+  .in:disabled { opacity: .5; }
   textarea.in { resize: vertical; line-height: 1.45; }
 
-  .chips { display: flex; flex-wrap: wrap; gap: .45rem; }
   .chip {
     min-height: 40px;
-    padding: .35rem .85rem;
+    padding: .35rem .9rem;
     border: 1.5px solid var(--line);
     border-radius: 999px;
     background: var(--bg);
@@ -188,7 +211,7 @@
     cursor: pointer;
     transition: background .12s, color .12s, border-color .12s;
   }
-  .chip[aria-pressed="true"] { background: var(--sauce); border-color: var(--sauce); color: var(--on-sauce); font-weight: 700; }
+  .chip[aria-pressed="true"] { background: var(--fry); border-color: var(--fry); color: var(--on-fry); font-weight: 700; }
 
   .btn {
     display: inline-flex;
@@ -220,27 +243,29 @@
     cursor: pointer;
   }
   .btn-text:hover { color: var(--ink); }
+  .btn-text:disabled { opacity: .45; cursor: not-allowed; }
   .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 
-  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; background: var(--surface-2); border-radius: 10px; }
-  .seg-opt { position: relative; }
-  .seg-opt input { position: absolute; inset: 0; opacity: 0; margin: 0; pointer-events: none; }
-  .seg-opt label {
+  details { border-top: 1px solid var(--line); }
+  summary {
     display: flex;
     align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: .4rem .25rem;
-    border-radius: 8px;
-    color: var(--ink-2);
-    font: 600 .82rem/1.2 var(--body);
-    text-align: center;
+    justify-content: space-between;
+    min-height: 48px;
+    list-style: none;
     cursor: pointer;
+    font: 700 .75rem/1.2 var(--body);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-2);
   }
-  .seg-opt input:checked + label { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .18); }
-  .seg-opt input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 1px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 1.3rem; font-weight: 400; }
+  details[open] summary::after { content: "\2212"; }
+  .line details { border-top: 1px dashed var(--line); }
+  .line summary { min-height: 44px; letter-spacing: 0; text-transform: none; font: 600 .85rem/1.2 var(--body); }
+  .more-body { display: flex; flex-direction: column; gap: .7rem; padding-bottom: .3rem; }
+  .menu-edit { display: flex; flex-direction: column; gap: .9rem; padding-bottom: .5rem; }
 
   .ticket {
     padding: 1.1rem 1.1rem 1.2rem;
@@ -262,56 +287,47 @@
 
   .actions { display: grid; gap: .6rem; }
   .actions .btn-text { display: inline-flex; align-items: center; justify-self: center; }
-  .btn-text:disabled { opacity: .45; cursor: not-allowed; }
   .status { margin: 0; min-height: 1.5em; font-size: .9rem; font-weight: 600; }
   .hint { margin: 0; color: var(--ink-2); font-size: .85rem; max-width: 52ch; }
-
-  details { border-top: 1px solid var(--line); }
-  summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 48px;
-    list-style: none;
-    cursor: pointer;
-    font: 700 .75rem/1.2 var(--body);
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: var(--ink-2);
-  }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; font-size: 1.3rem; font-weight: 400; }
-  details[open] summary::after { content: "\2212"; }
-  .menu-edit { display: flex; flex-direction: column; gap: .9rem; padding-bottom: .5rem; }
 
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
+
 <header class="sign">
   <div class="inner">
     <h1>Commande friterie</h1>
-    <p>Un choix par collègue, puis le message prêt à envoyer à la friterie.</p>
+    <p>Une ligne par plat, puis le message prêt à envoyer à la friterie.</p>
   </div>
 </header>
 
 <main class="inner">
-  <section aria-labelledby="h-people">
+  <div class="banner" id="banner">
+    <p>Exemple chargé : la commande du jour. Modifie les lignes ou vide la liste.</p>
+    <button type="button" class="btn-text" id="clear-banner">Tout vider</button>
+  </div>
+
+  <section aria-labelledby="h-lines">
     <div class="sec-head">
-      <h2 id="h-people">Qui mange quoi</h2>
-      <span class="count" id="count" aria-live="polite"></span>
+      <h2 id="h-lines">Plats</h2>
+      <span class="count" id="count-plats"></span>
     </div>
-
-    <div class="banner" id="banner">
-      <p>Exemple chargé. Remplace-le par ton équipe ou vide la liste.</p>
-      <button type="button" class="btn-text" id="clear-banner">Vider la liste</button>
-    </div>
-
-    <div id="people"></div>
-
+    <div class="stack" id="lines"></div>
     <div class="bar">
-      <button type="button" class="btn secondary" id="add">Ajouter un collègue</button>
-      <button type="button" class="btn-text" id="clear">Vider la liste</button>
+      <button type="button" class="btn secondary" id="add-line">Ajouter un plat</button>
+      <button type="button" class="btn-text" id="clear">Tout vider</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-drinks">
+    <div class="sec-head">
+      <h2 id="h-drinks">Boissons</h2>
+      <span class="count" id="count-drinks"></span>
+    </div>
+    <div class="stack" id="drinks"></div>
+    <div class="bar">
+      <button type="button" class="btn secondary" id="add-drink">Ajouter une boisson</button>
     </div>
   </section>
 
@@ -331,17 +347,9 @@
 
   <section aria-labelledby="h-msg">
     <h2 id="h-msg">Message</h2>
-    <fieldset>
-      <legend class="sr">Contenu du message</legend>
-      <div class="seg">
-        <div class="seg-opt"><input type="radio" name="mode" id="mode-both" value="both"><label for="mode-both">Détail et total</label></div>
-        <div class="seg-opt"><input type="radio" name="mode" id="mode-detail" value="detail"><label for="mode-detail">Par personne</label></div>
-        <div class="seg-opt"><input type="radio" name="mode" id="mode-total" value="total"><label for="mode-total">Total seul</label></div>
-      </div>
-    </fieldset>
     <div class="ticket">
       <pre id="ticket-text" hidden></pre>
-      <p class="ticket-empty" id="ticket-empty">Choisis au moins une frite ou un snack pour voir le message.</p>
+      <p class="ticket-empty" id="ticket-empty">Ajoute au moins un plat ou une boisson pour voir le message.</p>
     </div>
     <p class="meta" id="sms-meta"></p>
   </section>
@@ -365,16 +373,20 @@
     <summary>Modifier la carte</summary>
     <div class="menu-edit">
       <div class="field">
-        <label class="lbl" for="menu-frites">Frites (une par ligne)</label>
-        <textarea class="in" id="menu-frites" rows="4" spellcheck="false"></textarea>
+        <label class="lbl" for="menu-plats">Plats (un par ligne)</label>
+        <textarea class="in" id="menu-plats" rows="5" spellcheck="false"></textarea>
       </div>
       <div class="field">
-        <label class="lbl" for="menu-snacks">Snacks (un par ligne)</label>
-        <textarea class="in" id="menu-snacks" rows="5" spellcheck="false"></textarea>
+        <label class="lbl" for="menu-garnitures">Garnitures (une par ligne)</label>
+        <textarea class="in" id="menu-garnitures" rows="6" spellcheck="false"></textarea>
       </div>
       <div class="field">
         <label class="lbl" for="menu-sauces">Sauces (une par ligne)</label>
         <textarea class="in" id="menu-sauces" rows="8" spellcheck="false"></textarea>
+      </div>
+      <div class="field">
+        <label class="lbl" for="menu-boissons">Boissons (une par ligne)</label>
+        <textarea class="in" id="menu-boissons" rows="6" spellcheck="false"></textarea>
       </div>
       <div><button type="button" class="btn-text" id="reset-menu">Remettre la carte d'origine</button></div>
     </div>
@@ -385,26 +397,35 @@
 (function () {
   "use strict";
 
-  var STORE_KEY = "commande-friterie-v1";
+  var KEY = "commande-friterie-v2";
+  var OLD_KEY = "commande-friterie-v1";
+  var MENU_KEYS = ["plats", "garnitures", "sauces", "boissons"];
   var DEFAULT_MENU = {
-    frites: ["Petite frite", "Moyenne frite", "Grande frite"],
-    snacks: ["Fricadelle", "Cervelas", "Boulette", "Mitraillette"],
-    sauces: ["Andalouse", "Samouraï", "Américaine", "Biggy", "Brazil", "Mayonnaise", "Ketchup", "Curry"]
+    plats: ["Américain", "Hamburger", "Hamburger maroilles", "Mitraillette", "Cornet de frites"],
+    garnitures: ["Burger", "Mexicanos", "Merguez", "Fricadelle", "Cervelas", "Boulette"],
+    sauces: ["Samouraï", "Poivre", "Mayo", "Burger", "Andalouse", "Américaine", "Biggy", "Brazil", "Ketchup", "Curry"],
+    boissons: ["Coca", "Coca zéro", "Nestea", "Fanta", "Orangina", "Eau"]
   };
-  var SAMPLE = [
-    { name: "Marc", frites: "Grande frite", snack: "Fricadelle", sauces: ["Andalouse"], note: "" },
-    { name: "Sophie", frites: "Moyenne frite", snack: "", sauces: ["Samouraï", "Mayonnaise"], note: "sans sel" },
-    { name: "Karim", frites: "Grande frite", snack: "Cervelas", sauces: ["Biggy"], note: "" }
+  var SAMPLE_LINES = [
+    { qty: 1, plat: "Américain", garniture: "Burger", sauce: "Samouraï" },
+    { qty: 1, plat: "Américain", garniture: "Mexicanos", sauce: "Samouraï", alt1: "Merguez", alt2: "Fricadelle" },
+    { qty: 1, plat: "Américain", garniture: "Mexicanos", sauce: "Poivre", alt1: "Fricadelle" },
+    { qty: 1, plat: "Hamburger maroilles", frites: true, sauce: "Mayo" },
+    { qty: 1, plat: "Américain", garniture: "Fricadelle", sauce: "Burger" }
+  ];
+  var SAMPLE_DRINKS = [
+    { qty: 4, drink: "Coca" },
+    { qty: 1, drink: "Nestea" }
   ];
   var GSM_BASIC = "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";
   var GSM_EXT = "^{}\\[~]|€";
 
   var state = {
-    people: [],
+    lines: [],
+    drinks: [],
     pickup: "12:15",
     orderName: "",
     phone: "",
-    mode: "both",
     menu: cloneMenu(DEFAULT_MENU),
     sample: true
   };
@@ -412,19 +433,23 @@
   var currentMessage = "";
 
   var $ = function (id) { return document.getElementById(id); };
-  var listEl = $("people");
-  var countEl = $("count");
+  var linesEl = $("lines");
+  var drinksEl = $("drinks");
+  var countPlatsEl = $("count-plats");
+  var countDrinksEl = $("count-drinks");
   var bannerEl = $("banner");
   var ticketText = $("ticket-text");
   var ticketEmpty = $("ticket-empty");
   var metaEl = $("sms-meta");
   var smsLink = $("sms-link");
   var copyBtn = $("copy");
-  var statusEl = $("status");
   var copyNumBtn = $("copy-num");
+  var statusEl = $("status");
 
   function cloneMenu(m) {
-    return { frites: m.frites.slice(), snacks: m.snacks.slice(), sauces: m.sauces.slice() };
+    var out = {};
+    MENU_KEYS.forEach(function (k) { out[k] = m[k].slice(); });
+    return out;
   }
   function cleanList(a) {
     var out = [];
@@ -435,32 +460,58 @@
     return out;
   }
   function str(v) { return typeof v === "string" ? v : ""; }
-  function mkPerson(p) {
+  function clampQty(n) {
+    n = parseInt(n, 10);
+    return isFinite(n) ? Math.min(99, Math.max(1, n)) : 1;
+  }
+  function mkLine(p) {
+    p = p || {};
     return {
       id: nextId++,
-      name: str(p.name),
-      frites: str(p.frites),
-      snack: str(p.snack),
-      sauces: cleanList(p.sauces),
+      qty: clampQty(p.qty),
+      plat: str(p.plat),
+      garniture: str(p.garniture),
+      sauce: str(p.sauce),
+      frites: p.frites === true,
+      alt1: str(p.alt1),
+      alt2: str(p.alt2),
       note: str(p.note)
     };
   }
+  function mkDrink(p) {
+    p = p || {};
+    return { id: nextId++, qty: clampQty(p.qty), drink: str(p.drink) };
+  }
+  function validTime(t) { return /^\d{2}:\d{2}$/.test(str(t)); }
 
   /* Stockage local : simple confort, la page fonctionne sans. */
+  function loadOldSettings() {
+    try {
+      var raw = localStorage.getItem(OLD_KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== "object") return;
+      if (typeof d.orderName === "string") state.orderName = d.orderName;
+      if (typeof d.phone === "string") state.phone = d.phone;
+      if (validTime(d.pickup)) state.pickup = d.pickup;
+    } catch (e) {}
+  }
   function load() {
     try {
-      var raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return false;
+      var raw = localStorage.getItem(KEY);
+      if (!raw) { loadOldSettings(); return false; }
       var d = JSON.parse(raw);
       if (!d || typeof d !== "object") return false;
       if (d.menu && typeof d.menu === "object") {
-        state.menu = { frites: cleanList(d.menu.frites), snacks: cleanList(d.menu.snacks), sauces: cleanList(d.menu.sauces) };
+        MENU_KEYS.forEach(function (k) {
+          if (Array.isArray(d.menu[k])) state.menu[k] = cleanList(d.menu[k]);
+        });
       }
-      state.people = (Array.isArray(d.people) ? d.people : []).map(mkPerson);
-      if (/^\d{2}:\d{2}$/.test(str(d.pickup))) state.pickup = d.pickup;
+      state.lines = (Array.isArray(d.lines) ? d.lines : []).map(mkLine);
+      state.drinks = (Array.isArray(d.drinks) ? d.drinks : []).map(mkDrink);
+      if (validTime(d.pickup)) state.pickup = d.pickup;
       if (typeof d.orderName === "string") state.orderName = d.orderName;
       if (typeof d.phone === "string") state.phone = d.phone;
-      if (["both", "detail", "total"].indexOf(d.mode) >= 0) state.mode = d.mode;
       state.sample = false;
       return true;
     } catch (e) {
@@ -469,14 +520,14 @@
   }
   function save() {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({
-        people: state.people.map(function (p) {
-          return { name: p.name, frites: p.frites, snack: p.snack, sauces: p.sauces, note: p.note };
+      localStorage.setItem(KEY, JSON.stringify({
+        lines: state.lines.map(function (l) {
+          return { qty: l.qty, plat: l.plat, garniture: l.garniture, sauce: l.sauce, frites: l.frites, alt1: l.alt1, alt2: l.alt2, note: l.note };
         }),
+        drinks: state.drinks.map(function (d) { return { qty: d.qty, drink: d.drink }; }),
         pickup: state.pickup,
         orderName: state.orderName,
         phone: state.phone,
-        mode: state.mode,
         menu: state.menu
       }));
     } catch (e) {}
@@ -484,65 +535,41 @@
 
   /* Texte du message */
   function lower(s) { return s.toLowerCase(); }
-  function joinFr(list) {
-    if (list.length <= 1) return list.join("");
-    return list.slice(0, -1).join(", ") + " et " + list[list.length - 1];
-  }
   function fmtTime(t) {
     var m = /^(\d{2}):(\d{2})$/.exec(t || "");
     return m ? parseInt(m[1], 10) + "h" + m[2] : "";
   }
-  function isActive(p) { return !!(p.frites || p.snack); }
-  function personLine(p) {
-    var name = p.name.trim() || "Sans nom";
-    var parts = [p.frites, p.snack].filter(Boolean).map(lower);
-    var line = name + " : " + parts.join(" + ");
-    if (p.sauces.length) {
-      line += ", sauce" + (p.sauces.length > 1 ? "s " : " ") + joinFr(p.sauces.map(lower));
+  function lineText(l) {
+    var parts = [String(l.qty), lower(l.plat)];
+    if (l.garniture) parts.push(lower(l.garniture));
+    if (l.frites) parts.push("frites");
+    if (l.sauce) parts.push("sauce " + lower(l.sauce));
+    var out = parts.join(" ");
+    if (l.note.trim()) out += " (" + l.note.trim() + ")";
+    var a1 = l.garniture && l.alt1 && l.alt1 !== l.garniture ? l.alt1 : "";
+    var a2 = a1 && l.alt2 && l.alt2 !== a1 && l.alt2 !== l.garniture ? l.alt2 : "";
+    if (a1) {
+      out += " (si pas de " + lower(l.garniture) + " : " + lower(a1) + (a2 ? ", sinon " + lower(a2) : "") + ")";
     }
-    if (p.note.trim()) line += " (" + p.note.trim() + ")";
-    return line;
+    return out;
   }
-  function tally(values, order) {
-    var counts = Object.create(null);
-    values.forEach(function (v) { counts[v] = (counts[v] || 0) + 1; });
-    var keys = order.filter(function (k) { return counts[k]; });
-    Object.keys(counts).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
-    return keys.map(function (k) { return { label: k, n: counts[k] }; });
-  }
-  function fmtCount(c) { return c.n + " x " + lower(c.label); }
-
   function buildMessage(s) {
-    var act = s.people.filter(isActive);
-    if (!act.length) return "";
+    var lines = s.lines.filter(function (l) { return l.plat; });
+    var drinks = s.drinks.filter(function (d) { return d.drink; });
+    if (!lines.length && !drinks.length) return "";
     var head = "Bonjour, commande";
     var when = fmtTime(s.pickup);
     if (when) head += " pour " + when;
     var who = s.orderName.trim();
     if (who) head += " au nom de " + who;
     var out = [head + " :"];
-
-    if (s.mode !== "total") {
-      act.forEach(function (p) { out.push("- " + personLine(p)); });
-    }
-    if (s.mode !== "detail") {
-      if (s.mode === "both") out.push("");
-      var items = tally(act.map(function (p) { return p.frites; }).filter(Boolean), s.menu.frites)
-        .concat(tally(act.map(function (p) { return p.snack; }).filter(Boolean), s.menu.snacks));
-      if (items.length) out.push("Total : " + items.map(fmtCount).join(", "));
-      var sauces = tally([].concat.apply([], act.map(function (p) { return p.sauces; })), s.menu.sauces);
-      if (sauces.length) out.push("Sauces : " + sauces.map(fmtCount).join(", "));
-      if (s.mode === "total") {
-        act.forEach(function (p) {
-          if (p.note.trim()) {
-            var n = p.name.trim();
-            out.push("Remarque" + (n ? " (" + n + ")" : "") + " : " + p.note.trim());
-          }
-        });
-      }
-    }
+    lines.forEach(function (l) { out.push(lineText(l)); });
+    drinks.forEach(function (d) { out.push(d.qty + " " + lower(d.drink)); });
     out.push("Merci !");
     return out.join("\n");
+  }
+  function sumQty(list, key) {
+    return list.reduce(function (n, x) { return x[key] ? n + x.qty : n; }, 0);
   }
 
   function smsInfo(text) {
@@ -580,94 +607,169 @@
     return el;
   }
 
-  function selectField(id, label, items, current, emptyLabel, onChange) {
+  function fillOptions(sel, items, current, emptyLabel) {
     var values = [""].concat(items);
     if (current && items.indexOf(current) < 0) values.push(current);
-    var sel = h("select", { id: id, class: "in", onchange: function (e) { onChange(e.target.value); } });
     values.forEach(function (v) {
       sel.append(h("option", { value: v, text: v || emptyLabel, selected: v === current }));
     });
-    return h("div", { class: "field" }, h("label", { class: "lbl", for: id, text: label }), sel);
+  }
+  function selectEl(id, items, current, emptyLabel, onChange, extraClass) {
+    var sel = h("select", {
+      id: id,
+      class: "in" + (extraClass ? " " + extraClass : ""),
+      onchange: function (e) { onChange(e.target.value); }
+    });
+    fillOptions(sel, items, current, emptyLabel);
+    return sel;
+  }
+  function field(label, id, control) {
+    return h("div", { class: "field" }, h("label", { class: "lbl", for: id, text: label }), control);
   }
 
-  function personCard(p) {
-    var pid = "p" + p.id;
+  function stepper(base, item) {
+    var out = h("output", { id: base + "-qty", class: "qty", text: String(item.qty) });
+    var minus = h("button", { type: "button", class: "step", id: base + "-minus", "aria-label": "Moins", text: "−" });
+    var plus = h("button", { type: "button", class: "step", id: base + "-plus", "aria-label": "Plus", text: "+" });
+    function sync() {
+      out.textContent = String(item.qty);
+      minus.disabled = item.qty <= 1;
+      plus.disabled = item.qty >= 99;
+    }
+    minus.addEventListener("click", function () { item.qty = clampQty(item.qty - 1); sync(); changed(); });
+    plus.addEventListener("click", function () { item.qty = clampQty(item.qty + 1); sync(); changed(); });
+    sync();
+    return h("div", { class: "stepper", role: "group", "aria-label": "Quantité" }, minus, out, plus);
+  }
+
+  function lineCard(l) {
+    var lid = "l" + l.id;
     var removeBtn = h("button", {
       type: "button",
       class: "x",
+      id: "remove-" + lid,
       text: "×",
-      "aria-label": "Retirer " + (p.name.trim() || "ce collègue"),
+      "aria-label": "Retirer ce plat",
       onclick: function () {
-        state.people = state.people.filter(function (q) { return q.id !== p.id; });
-        renderPeople();
+        state.lines = state.lines.filter(function (q) { return q.id !== l.id; });
+        renderLines();
         changed();
-        $("add").focus();
+        $("add-line").focus();
       }
     });
-    var nameIn = h("input", {
-      id: "name-" + pid,
-      class: "in",
-      type: "text",
-      autocomplete: "off",
-      placeholder: "Prénom du collègue",
-      "aria-label": "Prénom du collègue",
-      oninput: function (e) {
-        p.name = e.target.value;
-        removeBtn.setAttribute("aria-label", "Retirer " + (p.name.trim() || "ce collègue"));
-        changed();
-      }
+    var platSel = selectEl("plat-" + lid, state.menu.plats, l.plat, "Choisir un plat", function (v) { l.plat = v; changed(); }, "grow");
+
+    var alt1Sel, alt2Sel;
+    var garnSel = selectEl("garn-" + lid, state.menu.garnitures, l.garniture, "Aucune", function (v) {
+      l.garniture = v;
+      alt1Sel.disabled = !v;
+      alt2Sel.disabled = !(v && l.alt1);
+      changed();
     });
-    nameIn.value = p.name;
-
-    var top = h("div", { class: "person-top" }, nameIn, removeBtn);
-    var selects = h("div", { class: "row" },
-      selectField("frites-" + pid, "Frites", state.menu.frites, p.frites, "Aucune", function (v) { p.frites = v; changed(); }),
-      selectField("snack-" + pid, "Snack", state.menu.snacks, p.snack, "Aucun", function (v) { p.snack = v; changed(); })
-    );
-
-    var card = h("div", { class: "person" }, top, selects);
-
-    var sauceList = state.menu.sauces.concat(p.sauces.filter(function (x) { return state.menu.sauces.indexOf(x) < 0; }));
-    if (sauceList.length) {
-      var chips = h("div", { class: "chips", role: "group", "aria-labelledby": "sauces-" + pid });
-      sauceList.forEach(function (sa) {
-        chips.append(h("button", {
-          type: "button",
-          class: "chip",
-          text: sa,
-          "aria-pressed": p.sauces.indexOf(sa) >= 0 ? "true" : "false",
-          onclick: function (e) {
-            var i = p.sauces.indexOf(sa);
-            if (i >= 0) p.sauces.splice(i, 1); else p.sauces.push(sa);
-            e.currentTarget.setAttribute("aria-pressed", i >= 0 ? "false" : "true");
-            changed();
-          }
-        }));
-      });
-      card.append(h("div", { class: "field" }, h("span", { class: "lbl", id: "sauces-" + pid, text: "Sauces" }), chips));
-    }
+    var sauceSel = selectEl("sauce-" + lid, state.menu.sauces, l.sauce, "Sans sauce", function (v) { l.sauce = v; changed(); });
+    alt1Sel = selectEl("alt1-" + lid, state.menu.garnitures, l.alt1, "Aucun", function (v) {
+      l.alt1 = v;
+      if (!v) { l.alt2 = ""; alt2Sel.value = ""; }
+      alt2Sel.disabled = !(l.garniture && v);
+      changed();
+    });
+    alt2Sel = selectEl("alt2-" + lid, state.menu.garnitures, l.alt2, "Aucun", function (v) { l.alt2 = v; changed(); });
+    alt1Sel.disabled = !l.garniture;
+    alt2Sel.disabled = !(l.garniture && l.alt1);
 
     var noteIn = h("input", {
-      id: "note-" + pid,
+      id: "note-" + lid,
       class: "in",
       type: "text",
       autocomplete: "off",
-      placeholder: "ex. sans sel, bien cuites",
-      oninput: function (e) { p.note = e.target.value; changed(); }
+      placeholder: "ex. sans oignon",
+      oninput: function (e) { l.note = e.target.value; changed(); }
     });
-    noteIn.value = p.note;
-    card.append(h("div", { class: "field" }, h("label", { class: "lbl", for: "note-" + pid, text: "Remarque" }), noteIn));
-    return card;
+    noteIn.value = l.note;
+
+    var fries = h("button", {
+      type: "button",
+      class: "chip",
+      id: "fries-" + lid,
+      text: "Avec frites",
+      "aria-pressed": l.frites ? "true" : "false",
+      onclick: function (e) {
+        l.frites = !l.frites;
+        e.currentTarget.setAttribute("aria-pressed", l.frites ? "true" : "false");
+        changed();
+      }
+    });
+    var dup = h("button", {
+      type: "button",
+      class: "btn-text",
+      id: "dup-" + lid,
+      text: "Dupliquer",
+      onclick: function () {
+        var copy = mkLine(l);
+        state.lines.splice(state.lines.indexOf(l) + 1, 0, copy);
+        renderLines();
+        changed();
+        var el = $("plat-l" + copy.id);
+        if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" });
+      }
+    });
+
+    return h("div", { class: "line" },
+      h("div", { class: "line-top" }, stepper(lid, l), platSel, removeBtn),
+      h("div", { class: "row" },
+        field("Garniture", "garn-" + lid, garnSel),
+        field("Sauce", "sauce-" + lid, sauceSel)
+      ),
+      h("div", { class: "line-opts" }, fries, dup),
+      h("details", { open: !!(l.alt1 || l.note.trim()) },
+        h("summary", { text: "Remplacement et précision" }),
+        h("div", { class: "more-body" },
+          h("div", { class: "row" },
+            field("Si pas dispo, remplacer par", "alt1-" + lid, alt1Sel),
+            field("Et si pas dispo non plus", "alt2-" + lid, alt2Sel)
+          ),
+          field("Précision", "note-" + lid, noteIn)
+        )
+      )
+    );
   }
 
-  function renderPeople() {
-    listEl.textContent = "";
-    if (!state.people.length) {
-      listEl.append(h("p", { class: "empty", text: "Personne pour l'instant. Ajoute le premier collègue." }));
+  function drinkRow(d) {
+    var did = "d" + d.id;
+    var sel = selectEl("drink-" + did, state.menu.boissons, d.drink, "Choisir une boisson", function (v) { d.drink = v; changed(); }, "grow");
+    var removeBtn = h("button", {
+      type: "button",
+      class: "x",
+      id: "remove-" + did,
+      text: "×",
+      "aria-label": "Retirer cette boisson",
+      onclick: function () {
+        state.drinks = state.drinks.filter(function (q) { return q.id !== d.id; });
+        renderDrinks();
+        changed();
+        $("add-drink").focus();
+      }
+    });
+    return h("div", { class: "drink" }, stepper(did, d), sel, removeBtn);
+  }
+
+  function renderLines() {
+    linesEl.textContent = "";
+    if (!state.lines.length) {
+      linesEl.append(h("p", { class: "empty", text: "Aucun plat pour l'instant. Ajoute le premier." }));
       return;
     }
-    state.people.forEach(function (p) { listEl.append(personCard(p)); });
+    state.lines.forEach(function (l) { linesEl.append(lineCard(l)); });
   }
+  function renderDrinks() {
+    drinksEl.textContent = "";
+    if (!state.drinks.length) {
+      drinksEl.append(h("p", { class: "empty", text: "Aucune boisson." }));
+      return;
+    }
+    state.drinks.forEach(function (d) { drinksEl.append(drinkRow(d)); });
+  }
+  function renderAll() { renderLines(); renderDrinks(); }
 
   function setLinkEnabled(on, href) {
     if (on) {
@@ -681,11 +783,13 @@
 
   function updateOutput() {
     var msg = buildMessage(state);
-    var n = state.people.filter(isActive).length;
+    var plats = sumQty(state.lines, "plat");
+    var boissons = sumQty(state.drinks, "drink");
+    countPlatsEl.textContent = plats + (plats > 1 ? " plats" : " plat");
+    countDrinksEl.textContent = boissons + (boissons > 1 ? " boissons" : " boisson");
     currentMessage = msg;
     var num = state.phone.replace(/[^\d+]/g, "");
     copyNumBtn.disabled = !num;
-    countEl.textContent = n + (n > 1 ? " commandes" : " commande");
     if (!msg) {
       ticketText.hidden = true;
       ticketText.textContent = "";
@@ -699,7 +803,7 @@
     ticketText.hidden = false;
     ticketEmpty.hidden = true;
     var info = smsInfo(msg);
-    metaEl.textContent = info.len + " caractères, environ " + info.parts + (info.parts > 1 ? " SMS" : " SMS");
+    metaEl.textContent = info.len + " caractères, environ " + info.parts + " SMS";
     copyBtn.disabled = false;
     setLinkEnabled(true, "sms:" + num + "?body=" + encodeURIComponent(msg));
   }
@@ -723,7 +827,6 @@
       s.addRange(r);
     } catch (e) {}
   }
-
   function copyMessage() {
     if (!currentMessage) return;
     var done = function () { setStatus("Message copié. Colle-le dans Messages."); };
@@ -737,7 +840,6 @@
       fail();
     }
   }
-
   function copyNumber() {
     var num = state.phone.replace(/[^\d+]/g, "");
     if (!num) return;
@@ -758,58 +860,58 @@
     return out;
   }
   function fillMenuFields() {
-    $("menu-frites").value = state.menu.frites.join("\n");
-    $("menu-snacks").value = state.menu.snacks.join("\n");
-    $("menu-sauces").value = state.menu.sauces.join("\n");
+    MENU_KEYS.forEach(function (k) { $("menu-" + k).value = state.menu[k].join("\n"); });
   }
   function clearAll() {
-    state.people = [];
-    renderPeople();
+    state.lines = [];
+    state.drinks = [];
+    renderAll();
     changed();
-    $("add").focus();
+    $("add-line").focus();
   }
 
   /* Démarrage */
   if (!load()) {
-    state.people = SAMPLE.map(mkPerson);
+    state.lines = SAMPLE_LINES.map(mkLine);
+    state.drinks = SAMPLE_DRINKS.map(mkDrink);
   }
   bannerEl.hidden = !state.sample;
   $("order-name").value = state.orderName;
   $("pickup").value = state.pickup;
   $("phone").value = state.phone;
-  $("mode-" + state.mode).checked = true;
   fillMenuFields();
-  renderPeople();
+  renderAll();
   updateOutput();
 
   $("order-name").addEventListener("input", function (e) { state.orderName = e.target.value; changed(); });
   $("pickup").addEventListener("input", function (e) { state.pickup = e.target.value; changed(); });
   $("phone").addEventListener("input", function (e) { state.phone = e.target.value; changed(); });
-  Array.prototype.forEach.call(document.querySelectorAll('input[name="mode"]'), function (r) {
-    r.addEventListener("change", function () {
-      if (r.checked) { state.mode = r.value; changed(); }
-    });
-  });
-  [["menu-frites", "frites"], ["menu-snacks", "snacks"], ["menu-sauces", "sauces"]].forEach(function (pair) {
-    $(pair[0]).addEventListener("input", function (e) {
-      state.menu[pair[1]] = parseLines(e.target.value);
-      renderPeople();
+  MENU_KEYS.forEach(function (k) {
+    $("menu-" + k).addEventListener("input", function (e) {
+      state.menu[k] = parseLines(e.target.value);
+      renderAll();
       changed();
     });
   });
   $("reset-menu").addEventListener("click", function () {
     state.menu = cloneMenu(DEFAULT_MENU);
     fillMenuFields();
-    renderPeople();
+    renderAll();
     changed();
   });
-  $("add").addEventListener("click", function () {
-    var p = mkPerson({});
-    state.people.push(p);
-    renderPeople();
+  $("add-line").addEventListener("click", function () {
+    state.lines.push(mkLine({ plat: state.menu.plats[0] || "" }));
+    renderLines();
     changed();
-    var el = $("name-p" + p.id);
-    if (el) el.focus();
+    var last = linesEl.lastElementChild;
+    if (last && last.scrollIntoView) last.scrollIntoView({ block: "center" });
+  });
+  $("add-drink").addEventListener("click", function () {
+    state.drinks.push(mkDrink({ drink: state.menu.boissons[0] || "" }));
+    renderDrinks();
+    changed();
+    var last = drinksEl.lastElementChild;
+    if (last && last.scrollIntoView) last.scrollIntoView({ block: "center" });
   });
   $("clear").addEventListener("click", clearAll);
   $("clear-banner").addEventListener("click", clearAll);
